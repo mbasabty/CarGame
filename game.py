@@ -16,7 +16,9 @@ car_location = car.get_rect(center=(width/2 - road_width/4, height*0.8))
 car2 = pygame.image.load("images/car2.png")
 car2_location = car2.get_rect(center=(width/2 + road_width/4, height*0.2))
 
-
+# Load tree image
+tree = pygame.image.load("images/tree.png")
+tree = pygame.transform.scale(tree, (60, 60))
 
 # Colors
 YELLOW = (255, 240, 60)
@@ -26,6 +28,15 @@ GREEN = (0, 200, 0)
 # Speed
 speed = 9
 clock = pygame.time.Clock()
+
+
+def draw_trees():
+    for y in range(0, height, 80):
+        # left side
+        screen.blit(tree, (width/2 - road_width/2 - 80, y))
+        # right side
+        screen.blit(tree, (width/2 + road_width/2 + 20, y))
+
 
 running = True
 while running:
@@ -41,11 +52,10 @@ while running:
             if event.key in [pygame.K_d, pygame.K_RIGHT]:
                 car_location = car_location.move([road_width/2, 0])
 
-    # --- Update car2 (enemy car) ---
+    # --- Update enemy car ---
     car2_location[1] += speed
     if car2_location[1] > height:
-        # Reset car2 to top
-        if random.randint(0,1) == 0:
+        if random.randint(0, 1) == 0:
             car2_location.center = (width/2 - road_width/4, -200)
         else:
             car2_location.center = (width/2 + road_width/4, -200)
@@ -60,21 +70,31 @@ while running:
         running = False
 
     # --- Drawing ---
-    screen.fill(GREEN)  # background
+    screen.fill(GREEN)
+
+    # Trees (behind everything)
+    draw_trees()
 
     # Road
-    pygame.draw.rect(screen, (50, 50, 50), (width/2-road_width/2, 0, road_width, height))
-    pygame.draw.rect(screen, YELLOW, (width/2-roadmark_w/2, 0, roadmark_w, height))
-    pygame.draw.rect(screen, WHITE, (width/2-road_width/2+roadmark_w*2, 0, roadmark_w, height))
-    pygame.draw.rect(screen, WHITE, (width/2+road_width/2-roadmark_w*3, 0, roadmark_w, height))
+    pygame.draw.rect(screen, (50, 50, 50),
+                     (width/2-road_width/2, 0, road_width, height))
+
+    pygame.draw.rect(screen, YELLOW,
+                     (width/2-roadmark_w/2, 0, roadmark_w, height))
+
+    pygame.draw.rect(screen, WHITE,
+                     (width/2-road_width/2+roadmark_w*2, 0, roadmark_w, height))
+
+    pygame.draw.rect(screen, WHITE,
+                     (width/2+road_width/2-roadmark_w*3, 0, roadmark_w, height))
 
     # Cars
     screen.blit(car, car_location)
     screen.blit(car2, car2_location)
 
-    # --- Update display ---
+    # Update display
     pygame.display.flip()
-    clock.tick(60)  # Limit to 60 FPS
+    clock.tick(60)
 
 pygame.quit()
 sys.exit()
