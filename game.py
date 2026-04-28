@@ -29,12 +29,12 @@ GREEN = (0, 200, 0)
 speed = 9
 clock = pygame.time.Clock()
 
+paused = False  # <-- PAUSE STATE
+
 
 def draw_trees():
     for y in range(0, height, 80):
-        # left side
         screen.blit(tree, (width/2 - road_width/2 - 80, y))
-        # right side
         screen.blit(tree, (width/2 + road_width/2 + 20, y))
 
 
@@ -45,34 +45,42 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-        # Move car left/right
         if event.type == pygame.KEYDOWN:
-            if event.key in [pygame.K_a, pygame.K_LEFT]:
-                car_location = car_location.move([-road_width/2, 0])
-            if event.key in [pygame.K_d, pygame.K_RIGHT]:
-                car_location = car_location.move([road_width/2, 0])
 
-    # --- Update enemy car ---
-    car2_location[1] += speed
-    if car2_location[1] > height:
-        if random.randint(0, 1) == 0:
-            car2_location.center = (width/2 - road_width/4, -200)
-        else:
-            car2_location.center = (width/2 + road_width/4, -200)
+            # PAUSE TOGGLE
+            if event.key == pygame.K_p:
+                paused = not paused
 
-    # --- Collision check ---
-    if car2_location.colliderect(car_location):
-        font = pygame.font.SysFont("Arial", 60)
-        text = font.render("GAME OVER", True, (255, 0, 0))
-        screen.blit(text, text.get_rect(center=(width/2, height/2)))
-        pygame.display.update()
-        pygame.time.wait(2000)
-        running = False
+            # Only allow movement if NOT paused
+            if not paused:
+                if event.key in [pygame.K_a, pygame.K_LEFT]:
+                    car_location = car_location.move([-road_width/2, 0])
+                if event.key in [pygame.K_d, pygame.K_RIGHT]:
+                    car_location = car_location.move([road_width/2, 0])
+
+    # --- GAME LOGIC (only runs if not paused) ---
+    if not paused:
+
+        # Move enemy car
+        car2_location[1] += speed
+        if car2_location[1] > height:
+            if random.randint(0, 1) == 0:
+                car2_location.center = (width/2 - road_width/4, -200)
+            else:
+                car2_location.center = (width/2 + road_width/4, -200)
+
+        # Collision check
+        if car2_location.colliderect(car_location):
+            font = pygame.font.SysFont("Arial", 60)
+            text = font.render("GAME OVER", True, (255, 0, 0))
+            screen.blit(text, text.get_rect(center=(width/2, height/2)))
+            pygame.display.update()
+            pygame.time.wait(2000)
+            running = False
 
     # --- Drawing ---
     screen.fill(GREEN)
 
-    # Trees (behind everything)
     draw_trees()
 
     # Road
@@ -91,6 +99,12 @@ while running:
     # Cars
     screen.blit(car, car_location)
     screen.blit(car2, car2_location)
+
+    # PAUSE TEXT
+    if paused:
+        font = pygame.font.SysFont("Arial", 70)
+        text = font.render("PAUSED", True, (255, 255, 255))
+        screen.blit(text, text.get_rect(center=(width/2, height/2)))
 
     # Update display
     pygame.display.flip()
